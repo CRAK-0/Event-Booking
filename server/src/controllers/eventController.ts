@@ -36,7 +36,6 @@ export const getEventById = async (req: Request, res: Response) => {
 
 export const createEvent = async (req: Request, res: Response) => {
   try {
-    const event = req.body;
     const parsed = createEventSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ issues: parsed.error.issues });
