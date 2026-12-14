@@ -43,3 +43,32 @@ CREATE TABLE ticket_categories (
   CHECK (available_quantity <= total_quantity),
   UNIQUE (event_id, name)
 );
+
+CREATE TABLE bookings(
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users(id),
+  event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+  status TEXT NOT NULL DEFAULT 'PENDING_PAYMENT' CHECK (status IN ('PENDING_PAYMENT','CONFIRMED','COMPLETED','EXPIRED','CANCELLED')),
+  total_amount_paise INTEGER NOT NULL CHECK (total_amount_paise > 0),
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE booking_items(
+  id SERIAL PRIMARY KEY,
+  booking_id UUID NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+  ticket_category_id INTEGER NOT NULL REFERENCES ticket_categories(id),
+  quantity INTEGER NOT NULL CHECK (quantity > 0),
+  unit_price_paise INTEGER NOT NULL CHECK (unit_price_paise > 0),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+
+  UNIQUE (booking_id, ticket_category_id)
+);
+CREATE TABLE tickets(
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  booking_item_id INTEGER NOT NULL REFERENCES booking_items(id) ON DELETE CASCADE,
+  qr_code TEXT NOT NULL UNIQUE,
+  status  TEXT NOT NULL DEFAULT 'VALID' CHECK (status IN ('VALID','USED','CANCELLED')),
+  used_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
